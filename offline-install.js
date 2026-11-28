@@ -34,11 +34,22 @@
   function saveWith(worker) {
     return new Promise((resolve, reject) => {
       const channel = new MessageChannel();
-      const timer = setTimeout(() => {
-        channel.port1.close();
-        reject(new Error("Download timed out"));
-      }, 240000);
+      let timer;
+      const arm = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          channel.port1.close();
+          reject(new Error("Download timed out"));
+        }, 240000);
+      };
+      arm();
       channel.port1.onmessage = ({ data }) => {
+        if (data.total) {
+          arm();
+          const progress = data.completed + " / " + data.total;
+          say("オフライン保存中　" + progress, "Saving for offline play　" + progress);
+          return;
+        }
         clearTimeout(timer);
         channel.port1.close();
         resolve(data);
