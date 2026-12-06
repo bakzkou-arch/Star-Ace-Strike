@@ -40,9 +40,11 @@ async function saveGame(audioFormat) {
     const previous = previousCache && await matchingPrevious(previousCache, url);
     if (previous) await cache.put(url, previous);
     else {
-      const response = await fetch(new Request(url, {cache: "reload", integrity: expectedHashes.get(url)}));
+      // Serve the signed HTML bytes as binary to preserve integrity through HTML-transforming hosts.
+      const shell = url === scope.href;
+      const response = await fetch(new Request(shell ? urlFor("offline-shell.bin") : url, {cache: "reload", integrity: expectedHashes.get(url)}));
       if (response.status !== 200) throw new Error("Offline asset unavailable: " + response.status);
-      await cache.put(url, response);
+      await cache.put(url, shell ? new Response(response.body, {headers: {"Content-Type": "text/html; charset=utf-8"}}) : response);
     }
   }
   for (let start = 0; start < assets.length; start += 8) {

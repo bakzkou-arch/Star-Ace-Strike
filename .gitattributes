@@ -3,3 +3,4 @@ index.html -text
 offline-*.js -text
 app.webmanifest -text
 assets/** -text
+offline-shell.bin binary
