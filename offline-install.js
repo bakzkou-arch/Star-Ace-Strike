@@ -31,7 +31,21 @@
       changed();
     });
   }
-  function saveWith(worker) {
+  async function offlineAudioFormat() {
+    if (!document.createElement("audio").canPlayType('audio/ogg; codecs="opus"')) return "fallback";
+    // Some browsers stream Ogg but cannot decode it in Web Audio.
+    try {
+      const sample = JSON.parse(document.getElementById("warning-library").textContent).altitude.opus;
+      const response = await fetch(sample);
+      if (!response.ok) throw Error("Codec sample unavailable");
+      await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await response.arrayBuffer());
+      return "opus";
+    } catch {
+      return "both";
+    }
+  }
+  async function saveWith(worker) {
+    const audioFormat = await offlineAudioFormat();
     return new Promise((resolve, reject) => {
       const channel = new MessageChannel();
       let timer;
@@ -54,7 +68,7 @@
         channel.port1.close();
         resolve(data);
       };
-      worker.postMessage({ type: "save-game", version }, [channel.port2]);
+      worker.postMessage({ type: "save-game", version, audioFormat }, [channel.port2]);
     });
   }
   register().catch(() => {});

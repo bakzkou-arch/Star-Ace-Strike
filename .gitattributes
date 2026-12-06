@@ -1,1 +1,5 @@
 assets/radio-voice/CREDITS.txt -text
+index.html -text
+offline-*.js -text
+app.webmanifest -text
+assets/** -text
